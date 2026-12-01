@@ -1,0 +1,509 @@
+COMPLETE MASTER FEATURE REQUIREMENTS
+
+SRI SAI KIRANAM AND GENERAL STORES
+
+Advanced Retail POS, Billing, Inventory, ERP and AI Business Management System
+
+SHOP DETAILS
+
+Shop Name: Sri Sai Kiranam and General Stores
+
+Shop Phone Number: 9912512859
+
+Shop Address: Editable through Settings.
+
+Country: India.
+
+Currency: Indian Rupee (₹).
+
+Time Zone: Asia/Kolkata.
+
+Application Language: English only.
+
+UPI ID: Editable through Settings.
+
+GST Number: Optional and editable.
+
+GST Percentage: Configurable.
+
+---
+
+IMPORTANT DEVELOPMENT INSTRUCTIONS
+
+I want to expand the application into a complete professional retail business management platform.
+
+Do not limit the application to basic billing, barcode scanning or inventory management.
+
+Implement all the following features as part of the complete product roadmap.
+
+Every feature must have a functional interface, proper business logic, persistent data storage, validation and testing.
+
+Do not create decorative buttons, fake functionality, placeholder screens or dummy transactions.
+
+Do not remove any previously specified functionality.
+
+Maintain a professional enterprise-grade design and a consistent user experience.
+
+All screens, buttons, menus, notifications, invoices and reports must use English only.
+
+1. ADVANCED PRODUCT CATALOGUE
+
+1. Unlimited product registration.
+2. Product photographs using camera or gallery.
+3. Multiple photographs per product.
+4. Product brand and manufacturer details.
+5. Barcode and QR code management.
+6. Automatic SKU generation.
+7. Product variants (size, colour, weight and flavour).
+8. Multiple selling units.
+9. MRP, purchase price and selling price.
+10. Wholesale and retail prices.
+11. Product-wise discount management.
+12. Bulk product import using Excel-compatible CSV.
+13. Bulk product photo management.
+14. Duplicate product detection.
+15. Product expiry-date tracking.
+16. Batch and lot number tracking.
+17. Product search by voice.
+18. Recently added products.
+19. Frequently sold products.
+20. Favourite products.
+
+2. ADVANCED BILLING AND POS
+
+21. Ultra-fast barcode billing.
+22. Multiple products in one transaction.
+23. Product image-based billing.
+24. Keyboard shortcuts.
+25. Hold and resume bills.
+26. Multiple simultaneous draft bills.
+27. Quick quantity editing.
+28. Item-wise and invoice-wise discounts.
+29. Automatic GST calculation.
+30. Custom invoice numbering.
+31. Split payments.
+32. Cash, UPI and card payment records.
+33. Partial payments.
+34. Customer credit billing.
+35. Refund and cancellation management.
+36. Return and exchange billing.
+37. Professional invoice generation.
+38. Thermal printer support.
+39. A4 invoice printing.
+40. WhatsApp invoice sharing.
+
+3. ADVANCED INVENTORY MANAGEMENT
+
+41. Real-time stock tracking.
+42. Automatic stock deduction after sales.
+43. Automatic stock addition after purchases.
+44. Low-stock notifications.
+45. Out-of-stock notifications.
+46. Stock adjustment.
+47. Damaged product tracking.
+48. Expired product tracking.
+49. Stock transfer between storage locations.
+50. Inventory valuation.
+51. Stock movement history.
+52. Reorder recommendations.
+53. Minimum stock configuration.
+54. Maximum stock configuration.
+55. Batch-wise inventory.
+56. Expiry alerts.
+57. Physical stock verification.
+58. Stock discrepancy reports.
+59. Dead-stock identification.
+60. Inventory audit history.
+
+4. CUSTOMER MANAGEMENT
+
+61. Customer registration.
+62. Customer purchase history.
+63. Customer loyalty points.
+64. Customer membership.
+65. Customer-wise discounts.
+66. Customer credit ledger.
+67. Outstanding payment tracking.
+68. Partial credit collections.
+69. Customer birthdays and reminders.
+70. WhatsApp promotional messages.
+71. Customer purchase analytics.
+72. Frequently purchased product suggestions.
+
+5. SUPPLIER AND PURCHASE MANAGEMENT
+
+73. Supplier registration.
+74. Supplier contact directory.
+75. Supplier-wise purchase history.
+76. Purchase order generation.
+77. Purchase invoice management.
+78. Supplier payment tracking.
+79. Supplier outstanding balances.
+80. Purchase return management.
+81. Purchase price comparison.
+82. Supplier performance reports.
+83. Automatic stock updates after purchases.
+84. Reorder purchase lists.
+
+6. FINANCIAL MANAGEMENT
+
+85. Daily cashbook.
+86. Daily income tracking.
+87. Daily expense tracking.
+88. Electricity and rent records.
+89. Staff salary management.
+90. Cash-in and cash-out records.
+91. Profit and loss reports.
+92. Gross profit calculations.
+93. Net profit calculations.
+94. GST summaries.
+95. Payment reconciliation.
+96. Customer outstanding reports.
+97. Supplier outstanding reports.
+98. Monthly financial statements.
+99. Cash closing reports.
+100. Transaction audit history.
+
+7. BUSINESS INTELLIGENCE AND ANALYTICS
+
+101. Daily, weekly and monthly dashboards.
+102. Best-selling products.
+103. Slow-moving products.
+104. Most profitable products.
+105. Category-wise revenue.
+106. Brand-wise sales.
+107. Peak business hours.
+108. Average bill value.
+109. Customer retention analytics.
+110. Sales comparison charts.
+111. Purchase versus sales analysis.
+112. Profit margin analysis.
+113. Stock turnover analysis.
+114. Automated business summaries.
+
+8. AI-POWERED FEATURES
+
+115. AI business assistant.
+116. Voice-based product entry.
+117. Voice-based billing.
+118. Smart product categorization.
+119. Product name and barcode suggestions.
+120. AI sales trend analysis.
+121. Intelligent stock recommendations.
+122. Receipt data extraction using OCR.
+123. Product image recognition assistance.
+124. Automated purchase suggestions.
+125. Profit optimization suggestions.
+126. Duplicate product detection.
+127. Demand forecasting.
+128. Natural-language business reports.
+
+9. EMPLOYEE MANAGEMENT
+
+129. Multiple employee accounts.
+130. Owner and cashier roles.
+131. Employee-specific permissions.
+132. Employee attendance.
+133. Shift management.
+134. Cashier-wise sales reports.
+135. Employee activity logs.
+136. Login and logout history.
+137. Cash drawer management.
+138. Employee performance reports.
+
+10. CUSTOMER EXPERIENCE
+
+139. Digital shopping catalogue.
+140. Customer-facing product display.
+141. Product availability checking.
+142. Online order requests.
+143. Customer order management.
+144. Home delivery management.
+145. Delivery status tracking.
+146. Pickup orders.
+147. Digital shopping receipts.
+148. Customer feedback and ratings.
+149. Customer support records.
+150. Repeat-order functionality.
+
+11. AUTOMATION AND NOTIFICATIONS
+
+151. Automatic low-stock alerts.
+152. Automatic expiry reminders.
+153. Daily sales summary.
+154. Weekly business summary.
+155. Monthly profit summary.
+156. Pending credit reminders.
+157. Supplier payment reminders.
+158. Purchase reorder reminders.
+159. Automatic backup reminders.
+160. Unusual transaction alerts.
+
+12. ADVANCED TECHNOLOGY AND SECURITY
+
+161. Cloud data synchronization.
+162. Multiple-device access.
+163. Secure owner authentication.
+164. Two-factor authentication.
+165. Role-based access control.
+166. Encrypted cloud backups.
+167. Automatic data recovery.
+168. Offline billing capability.
+169. Automatic synchronization when online.
+170. Audit logs.
+171. Session management.
+172. Data export and portability.
+173. Database recovery tools.
+174. Secure API architecture.
+175. Progressive Web App installation.
+
+13. ADDITIONAL ADVANCED FEATURES
+
+176. Complete digital shop catalogue containing all physical shop products with photographs, prices and availability.
+177. Smart shelf management with rack and storage location identification.
+178. Complete product price change history.
+179. Combo offers and buy-one-get-one promotions.
+180. Festival offers management for Diwali, Sankranti and other occasions.
+181. QR-based product lookup for customers.
+182. Product barcode and price label printing.
+183. Compatible digital weighing scale integration.
+184. Expiry-based discount management.
+185. Shop opening and closing checklist.
+186. Daily cash reconciliation.
+187. Digital notice board for current offers.
+188. Multi-branch management.
+189. Business health scorecard.
+190. AI natural-language business reports.
+
+---
+
+14. ADDITIONAL PRODUCT CATALOGUE REQUIREMENTS
+
+This is a particularly important part of my application.
+
+I want to register practically every item sold in my physical kirana and general store.
+
+The product catalogue must be attractive, organized and easy to maintain.
+
+For every product, provide:
+
+- Product photograph.
+- Product name.
+- Brand.
+- Category.
+- Barcode.
+- SKU.
+- MRP.
+- Purchase price.
+- Selling price.
+- Discount.
+- Available stock.
+- Unit.
+- GST.
+- Supplier.
+- Expiry date, where applicable.
+
+Allow product images to be captured directly using the mobile camera or uploaded from the gallery.
+
+Store product photographs persistently using IndexedDB or suitable cloud storage.
+
+Do not depend on temporary image URLs.
+
+Provide grid and list catalogue views.
+
+Provide category filters, brand filters, barcode search, product-name search and price filters.
+
+Allow bulk product registration through CSV import.
+
+Provide a sample import template.
+
+Allow editing, duplicating, deleting and exporting products.
+
+Prevent duplicate barcode registrations.
+
+15. PROFESSIONAL USER INTERFACE
+
+Create a premium retail software interface.
+
+Design requirements:
+
+- Modern enterprise-style dashboard.
+- Professional blue-and-white colour palette.
+- Responsive desktop and mobile layouts.
+- Attractive product image cards.
+- Clean sidebar navigation.
+- Professional data tables.
+- Modern charts and analytics.
+- Clear typography.
+- Consistent spacing.
+- Professional icons.
+- Fast search and navigation.
+- Clear loading and error states.
+- Proper confirmation dialogs.
+
+The application must look like commercial retail management software.
+
+Avoid generic AI dashboard designs, excessive gradients, cluttered layouts and decorative elements that reduce usability.
+
+16. REQUIRED MAIN NAVIGATION
+
+Create these main sections:
+
+1. Dashboard.
+2. Billing / POS.
+3. Product Catalogue.
+4. Categories.
+5. Inventory.
+6. Purchases.
+7. Sales.
+8. Customers.
+9. Customer Credit.
+10. Suppliers.
+11. Returns.
+12. Expenses.
+13. Reports.
+14. Employees.
+15. Digital Store.
+16. AI Assistant.
+17. Notifications.
+18. Settings.
+
+17. DEVELOPMENT ARCHITECTURE
+
+Build the application using a maintainable architecture.
+
+The initial prototype can use HTML, CSS and JavaScript, but the complete production application must use a suitable structured frontend and backend architecture.
+
+Use:
+
+- React or Next.js for the frontend.
+- TypeScript.
+- A professional component system.
+- Supabase or another suitable database.
+- IndexedDB for offline storage and product images where appropriate.
+- Secure authentication.
+- Cloud storage for product photographs and backups.
+- Secure database access rules.
+- Proper API architecture.
+- PWA capabilities.
+- GitHub for version control.
+- Production hosting through a suitable hosting provider.
+
+Core billing must continue working offline where possible.
+
+Synchronize transactions and stock changes safely when the internet returns.
+
+Avoid duplicate transactions during synchronization.
+
+Use secure access controls for customer and business information.
+
+Do not expose private credentials in frontend code.
+
+18. DEVELOPMENT PHASES
+
+Implement the entire application in the following order.
+
+PHASE 1:
+Professional design system, project structure, navigation and dashboard.
+
+PHASE 2:
+Complete product catalogue, photographs, categories, barcode and bulk import.
+
+PHASE 3:
+Inventory, batches, expiry tracking and stock management.
+
+PHASE 4:
+Billing, barcode scanning, GST, discounts, payment management and receipts.
+
+PHASE 5:
+Customer management, credit ledger, suppliers and purchases.
+
+PHASE 6:
+Returns, refunds, expenses and financial management.
+
+PHASE 7:
+Analytics, reports and business intelligence.
+
+PHASE 8:
+Employee management, notifications and automation.
+
+PHASE 9:
+AI assistant, digital catalogue and online ordering.
+
+PHASE 10:
+Cloud synchronization, offline operation, authentication, security, backups and production deployment.
+
+19. TESTING AND QUALITY CONTROL
+
+Test all features before marking them complete.
+
+Specifically test:
+
+- Product registration.
+- Product photographs.
+- Image persistence after refresh.
+- Barcode scanning.
+- Product search.
+- Duplicate prevention.
+- CSV import and export.
+- Stock calculations.
+- Weight-based billing.
+- Discounts and GST.
+- UPI QR generation.
+- Cash payments.
+- Customer credit.
+- Supplier records.
+- Purchases.
+- Returns.
+- Expense calculations.
+- Invoice generation.
+- Thermal printing.
+- WhatsApp sharing.
+- Dashboard calculations.
+- Reports.
+- Backup and restore.
+- Offline billing.
+- Cloud synchronization.
+- User permissions.
+- Mobile responsiveness.
+
+Never mark a payment successful without actual payment verification.
+
+Never calculate business profit using incomplete or fabricated financial information.
+
+Do not silently discard saved data when updating the application.
+
+Maintain an implementation checklist showing completed, pending and tested features.
+
+20. FINAL DELIVERY
+
+Deliver a complete working retail management system for:
+
+SRI SAI KIRANAM AND GENERAL STORES
+
+Phone: 9912512859
+
+Provide:
+
+1. Complete source code.
+2. Project folder structure.
+3. Database schema.
+4. Installation instructions.
+5. Configuration instructions.
+6. Testing instructions.
+7. Deployment instructions.
+8. Backup and recovery instructions.
+9. Security documentation.
+10. Feature completion checklist.
+
+Implement all 190 features and the additional catalogue requirements through the development phases.
+
+Do not reduce the scope without explaining why.
+
+Do not stop after creating a dashboard or static prototype.
+
+Build the real functionality behind every module.
+
+Start by analyzing the complete requirements, presenting the technical architecture, database schema, UI structure and detailed implementation roadmap.
+
+Then begin Phase 1 and continue systematically until the entire platform is implemented and tested.

@@ -1,0 +1,11 @@
+node_modules/
+*.json.bak
+scanbill-backup-*.json
+.env*
+node_modules/
+dist/
+.vercel/
+.env
+.env.*
+!.env.example
+*.log

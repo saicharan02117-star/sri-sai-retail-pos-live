@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>ScanBill</title>
+<style>
+:root{--a:#1d4ed8;--bg:#f3f5fa;--card:#fff;--tx:#111827;--mu:#5b6475;--ln:#dde2ec;--bad:#c62828;--ok:#15803d}
+:root.dark{--bg:#0e1320;--card:#182033;--tx:#eef1f8;--mu:#a3adc2;--ln:#2c3750;--bad:#ff7b7b;--ok:#4ade80}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:160px}
+header{background:var(--a);color:#fff;padding:10px 16px;position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center}
+header h1{font-size:18px;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+header button{min-height:38px;background:rgba(255,255,255,.18);color:#fff;border:0;padding:6px 10px}
+main,.wrap{max-width:640px;margin:auto}
+main{padding:12px 16px}
+button,input,select{font:inherit;border-radius:10px}
+button{min-height:46px;padding:8px 14px;border:1px solid var(--ln);background:var(--card);color:var(--tx);cursor:pointer;font-weight:600}
+button.p{background:var(--a);border-color:var(--a);color:#fff}
+button.d{color:var(--bad)}
+button.on{background:var(--a);border-color:var(--a);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.sm{min-height:38px;padding:4px 12px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--ln);background:var(--card);color:var(--tx)}
+label{display:block;font-size:14px;color:var(--mu);margin:10px 0 4px}
+h2{font-size:17px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center}.row>.g{flex:1;min-width:0}
+.wr{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.eq>*{flex:1}
+.mu{color:var(--mu);font-size:14px}.r{text-align:right}.big{font-size:30px;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stats .card{margin:0}.stats b{display:block;font-size:21px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.chips button{text-align:left;line-height:1.25}.chips small{display:block;font-weight:400;color:var(--mu)}
+.bar{position:fixed;left:0;right:0;z-index:6;background:var(--card);border-top:1px solid var(--ln)}
+nav{bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{border:0;border-radius:0;min-height:58px;background:none;color:var(--mu);font-size:13px;padding:4px}
+nav button.on{background:none;color:var(--a);box-shadow:inset 0 3px var(--a)}
+:root.dark nav button.on{color:#8fb0ff}
+#totalbar{bottom:calc(59px + env(safe-area-inset-bottom));padding:8px 16px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10;display:flex;align-items:flex-end;justify-content:center}
+#sheet{background:var(--bg);width:100%;max-width:640px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+#qr{background:#fff;padding:8px;width:260px;max-width:100%;margin:10px auto;border-radius:10px}
+#qr svg{display:block;width:100%;height:auto}
+#reader{margin-top:8px;border-radius:12px;overflow:hidden}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:70px;background:#111827;color:#fff;padding:10px 16px;border-radius:10px;z-index:20;max-width:90%;text-align:center}
+[hidden]{display:none!important}
+.embed nav,.embed header h1{visibility:hidden}.embed nav{display:none}.embed #totalbar{bottom:0}.embed header{justify-content:flex-end;padding:6px 16px}
+#receipt{display:none}
+@media print{
+ @page{size:58mm auto;margin:0}
+ :root,body{background:#fff;color:#000;padding:0;margin:0}
+ body>*{display:none!important}
+ body>#receipt{display:block!important;width:48mm;margin:0 auto;font:11px/1.35 "Courier New",monospace;color:#000}
+ #receipt .c{text-align:center}#receipt hr{border:0;border-top:1px dashed #000;margin:4px 0}
+ #receipt table{width:100%;border-collapse:collapse}#receipt td{vertical-align:top}#receipt td+td{text-align:right;white-space:nowrap;padding-left:4px}
+}
+</style>
+</head>
+<body>
+<header><h1 id="title">ScanBill</h1><button id="themeBtn" data-act="theme" aria-label="Dark mode">🌓</button></header>
+<main>
+ <section id="s-bill">
+  <div class="card">
+   <form id="codeForm" class="row"><input id="code" class="g" autocomplete="off" enterkeyhint="done" data-ph="codePh"><button class="p" data-t="add"></button></form>
+   <div class="wr eq"><button id="scanBtn" data-act="scan"></button><button data-act="quick" data-t="quick"></button></div>
+   <div id="reader" hidden></div>
+  </div>
+  <h2 data-t="loose"></h2><div id="looseChips" class="chips"></div>
+  <div class="row"><h2 class="g" data-t="curBill"></h2><button class="sm" data-act="hold" data-t="hold"></button><button class="sm d" data-act="clear" data-t="clear"></button></div>
+  <div id="held" class="wr" style="margin:0 0 8px"></div>
+  <div id="lines"></div>
+ </section>
+ <section id="s-items" hidden>
+  <input id="search" data-ph="search">
+  <div class="row"><h2 class="g" data-t="packets"></h2><button class="sm p" data-act="newItem" data-t="addNew"></button></div><div id="itemList"></div>
+  <div class="row"><h2 class="g" data-t="loose"></h2><button class="sm p" data-act="newLoose" data-t="addNew"></button></div><div id="looseList"></div>
+ </section>
+ <section id="s-sales" hidden><div id="sales"></div></section>
+ <section id="s-settings" hidden>
+  <form id="setForm" class="card">
+   <label data-t="shopName" for="f-name"></label><input id="f-name" maxlength="60" required>
+   <label data-t="shopPhone" for="f-phone"></label><input id="f-phone" type="tel" maxlength="15"><label data-t="address" for="f-addr"></label><input id="f-addr" maxlength="120"><label data-t="gstin" for="f-gstin"></label><input id="f-gstin" maxlength="15" autocapitalize="characters">
+   <label data-t="upiId" for="f-upi"></label><input id="f-upi" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="yourshop@bank">
+   <label data-t="gstPct" for="f-gst"></label><input id="f-gst" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+   <label data-t="voice" for="f-voice"></label><select id="f-voice"><option value="1" data-t="onTxt"></option><option value="0" data-t="offTxt"></option></select>
+   <div class="wr eq"><button class="p" data-t="save"></button></div>
+  </form>
+  <h2 data-t="dataH"></h2>
+  <div class="card"><div class="mu" data-t="backupNote"></div>
+   <div class="wr eq"><button data-act="backup" data-t="backup"></button><button data-act="restore" data-t="restore"></button></div>
+   <div class="wr eq"><button data-act="demo" data-t="demo"></button></div>
+   <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+ </section>
+</main>
+<div id="totalbar" class="bar"><div class="wrap row"><div class="g"><div class="mu" id="count"></div><div class="big" id="total"></div></div><button class="p" id="payBtn" data-act="pay" data-t="takePay"></button></div></div>
+<nav class="bar"><div class="wrap"><button data-tab="bill">🧾<br><span data-t="tBill"></span></button><button data-tab="items">📦<br><span data-t="tItems"></span></button><button data-tab="sales">📊<br><span data-t="tSales"></span></button><button data-tab="settings">⚙️<br><span data-t="tSet"></span></button></div></nav>
+<div id="modal" hidden><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" hidden></div>
+<div id="receipt"></div>
+
+<script>
+/*QRLIB*/
+</script>
+<script>
+'use strict';
+/* ---------- English text ---------- */
+const T={"advance":"Advance","add":"Add","codePh":"Scan or type barcode, press Enter","scan":"📷 Scan","stop":"Stop camera","quick":"+ Quick item","loose":"Loose items","curBill":"Current bill","hold":"Hold","clear":"Clear","empty":"No items yet. Scan a packet or tap a loose item.","search":"Search by name or barcode","packets":"Packet items","addNew":"+ Add","none":"Nothing here yet.","shopName":"Shop name","address":"Shop address (printed on bill)","shopPhone":"Shop phone number","gstin":"GST number (optional)","upiId":"UPI ID (check every letter)","gstPct":"GST % (0 = no GST)","voice":"Speak the total after saving","onTxt":"On","offTxt":"Off","save":"Save","dataH":"Backup and data","backupNote":"Data stays only in this browser. Take a backup every week. Product photos are separate: use Back up photos in Product Catalogue.","backup":"Backup file","restore":"Restore","demo":"Load demo items","takePay":"Take payment","tBill":"Bill","tItems":"Items","tSales":"Sales","tSet":"Settings","nItems":"{n} line(s)","camFail":"Please allow camera permission. The camera needs an https link.","camLib":"Scanner library could not load. Check your internet, or type the barcode.","added":"Added: {x}","newItem":"New item","editItem":"Edit item","barcode":"Barcode / code","name":"Name","price":"Price (₹)","saveAdd":"Save + add to bill","cancel":"Cancel","close":"Close","bad":"Please enter valid details.","dupCode":"This barcode is already used.","del":"Delete","edit":"Edit","qDel":"Delete \"{x}\"?","rate":"Rate (₹)","unit":"Sold per","byWt":"By quantity","byRs":"By ₹ amount","enterG":"Quantity in {u}","enterRs":"Amount in ₹","addBill":"Add to bill","qClear":"Clear the whole bill?","held":"Held bill","heldOk":"Bill held. Tap it to resume.","payment":"Payment","subtotal":"Subtotal","discount":"Discount (₹)","disc":"Discount","total":"Total","cash":"Cash","udhaar":"Credit (Udhaar)","upi":"UPI","setUpi":"Add a valid UPI ID in Settings to show the QR.","scanPay":"Scan with any UPI app","payTo":"Paying to {x}","given":"Cash given by customer (₹)","change":"Return change","short":"Still to collect","custName":"Customer name","phone":"Customer WhatsApp number (10 digits)","check":"First check your soundbox / UPI app.","confirmUpi":"Payment received, save bill","confirmUd":"Save as credit","needName":"Enter the customer name for credit.","needCash":"Cash given is less than the total.","needPhone":"Enter a 10 digit number.","saved":"Bill {x} saved","wa":"WhatsApp bill","print":"Print","newBill":"New bill","thanks":"Thank you! Visit again.","billNo":"Bill no","mode":"Payment mode","gst":"GST","todaySales":"Today's sales","todayBills":"Today's bills","todayUd":"Today's credit given","recd":"Credit collected today","week":"Last 7 days","top":"Top 5 selling items","dues":"Pending credit (Udhaar)","recent":"Recent bills","receive":"Receive","remind":"Remind","recvFrom":"Receive from {x}","pending":"Pending: {x}","recvAmt":"Amount received (₹)","gotCash":"Got cash, save","gotUpi":"Got UPI (checked), save","remindMsg":"Hello {n}, a friendly reminder: {a} is pending at {s}. Thank you!","cancelBill":"Cancel bill","qCancel":"Cancel bill {x}? It will be removed from totals.","cancelled":"Cancelled","csv":"Export sales (CSV)","setSaved":"Settings saved","badUpi":"UPI ID looks wrong. Example: yourshop@bank","qRestore":"Replace all current data with this backup?","restored":"Backup restored","badFile":"This is not a valid ScanBill backup.","demoOk":"Demo items added. Try barcode 8900000000012.","noSave":"Warning: this browser is not saving data. Take a backup."};
+/* ---------- State ---------- */
+const KEY='scanbill_v1';
+const fresh=()=>({settings:{name:'Sri Sai Kiranam and General Stores',phone:'9912512859',gstin:'',addr:'',upi:'',gst:0,voice:1},items:{},
+ loose:[['Toor Dal',160,'kg'],['Chawal (Rice)',60,'kg'],['Cheeni (Sugar)',44,'kg'],['Atta',38,'kg'],['Sarson Tel',170,'L']].map((x,i)=>({id:'l'+i,name:x[0],rate:x[1],unit:x[2]})),
+ bills:[],payments:[],cart:[],held:[],discount:'',seq:0,dark:false});
+const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+function normalize(d){
+ const f=fresh(),s=Object.assign(f,obj(d)?d:{});
+ s.settings=Object.assign(fresh().settings,obj(s.settings)?s.settings:{});
+ if(s.settings.name==='My Kirana Store')s.settings.name=fresh().settings.name;   /* only replaces the old untouched default */
+ delete s.lang;
+ if(!obj(s.items))s.items={};
+ for(const k of ['loose','bills','payments','cart','held'])if(!Array.isArray(s[k]))s[k]=[];
+ s.seq=Number(s.seq)||0;return s;
+}
+let S;
+try{S=normalize(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=fresh()}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast(t('noSave'))}}
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+function t(k,v){let s=T[k]||k;for(const x in v||{})s=s.split('{'+x+'}').join(v[x]);return s}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=v=>Math.round((Number(v)||0)*100);              /* rupees -> paise (all maths is in paise) */
+const rs=p=>'₹'+(p/100).toLocaleString('en-IN',{timeZone:TZ,minimumFractionDigits:p%100?2:0,maximumFractionDigits:2});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const TZ='Asia/Kolkata';
+const day=ts=>new Date(ts).toLocaleDateString('en-CA',{timeZone:TZ});
+const when=ts=>new Date(ts).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const sum=(a,f)=>a.reduce((n,x)=>n+f(x),0);
+const lineP=l=>Math.round(l.paise*l.qty);
+const subP=()=>sum(S.cart,lineP);
+function calc(){const sub=subP(),disc=Math.min(Math.max(P(S.discount),0),sub),gstRate=Math.max(Number(S.settings.gst)||0,0),gst=Math.round((sub-disc)*gstRate/100);return{sub,disc,gstRate,gst,total:sub-disc+gst}}
+const validUpi=u=>/^[A-Za-z0-9._-]{2,}@[A-Za-z][A-Za-z0-9.-]+$/.test(u);
+const modeName=m=>t(m==='udhaar'?'udhaar':m);
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+let ac;
+function unlockAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
+function beep(){unlockAudio();try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=1250;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.12)}catch(e){}try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}}
+function speak(p){if(!Number(S.settings.voice)||!window.speechSynthesis)return;try{const u=new SpeechSynthesisUtterance('Total '+(p/100)+' rupees');u.lang='en-IN';speechSynthesis.speak(u)}catch(e){}}
+function openModal(h){$('#sheet').innerHTML=h;$('#modal').hidden=false}
+function closeModal(){$('#modal').hidden=true;$('#sheet').innerHTML=''}
+const closeBtn=k=>`<button type="button" data-act="close">${t(k||'cancel')}</button>`;
+const field=(id,label,val,extra)=>`<label for="${id}">${label}</label><input id="${id}" value="${esc(val)}" ${extra||''}>`;
+const money='type="number" min="0" step="0.01" inputmode="decimal"';
+/* ---------- Render ---------- */
+let tab='bill';
+function render(){
+ document.documentElement.classList.toggle('dark',!!S.dark);
+ document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));
+ document.querySelectorAll('[data-ph]').forEach(e=>{e.placeholder=t(e.dataset.ph);e.setAttribute('aria-label',e.placeholder)});
+ $('#scanBtn').textContent=t(cam?'stop':'scan');
+ $('#title').textContent=S.settings.name||'ScanBill';
+ ['bill','items','sales','settings'].forEach(n=>$('#s-'+n).hidden=n!==tab);
+ document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ $('#totalbar').hidden=tab!=='bill';
+ renderBill();renderItems();renderSales();
+}
+function renderBill(){
+ $('#looseChips').innerHTML=S.loose.map(l=>`<button data-act="loose" data-id="${esc(l.id)}">${esc(l.name)}<small>${rs(P(l.rate))}/${esc(l.unit)}</small></button>`).join('')||`<div class="mu">${t('none')}</div>`;
+ $('#lines').innerHTML=S.cart.map((l,i)=>`<div class="card row"><div class="g"><b>${esc(l.name)}</b><div class="mu">${esc(l.note||rs(l.paise))} · <b>${rs(lineP(l))}</b></div></div><button class="sm" data-act="minus" data-i="${i}" aria-label="minus">−</button><b>${l.qty}</b><button class="sm" data-act="plus" data-i="${i}" aria-label="plus">+</button><button class="sm d" data-act="remove" data-i="${i}" aria-label="remove">✕</button></div>`).join('')||`<div class="card mu">${t('empty')}</div>`;
+ $('#held').innerHTML=S.held.map((h,i)=>`<button class="sm" data-act="resume" data-i="${i}">⏸ ${t('held')} ${i+1} · ${rs(sum(h.cart,lineP))}</button>`).join('');
+ $('#total').textContent=rs(subP());$('#count').textContent=t('nItems',{n:S.cart.length});
+ $('#payBtn').disabled=!S.cart.length;
+}
+function renderItems(){
+ const q=$('#search').value.trim().toLowerCase(),hit=s=>String(s).toLowerCase().includes(q);
+ const row=(title,sub,kind,id)=>`<div class="card row"><div class="g"><b>${esc(title)}</b><div class="mu">${esc(sub)}</div></div><button class="sm" data-act="edit${kind}" data-id="${esc(id)}">${t('edit')}</button><button class="sm d" data-act="del${kind}" data-id="${esc(id)}">${t('del')}</button></div>`;
+ $('#itemList').innerHTML=Object.entries(S.items).filter(([c,i])=>hit(c)||hit(i.name)).map(([c,i])=>row(i.name,c+' · '+rs(P(i.price)),'Item',c)).join('')||`<div class="mu">${t('none')}</div>`;
+ $('#looseList').innerHTML=S.loose.filter(l=>hit(l.name)).map(l=>row(l.name,rs(P(l.rate))+' / '+l.unit,'Loose',l.id)).join('')||`<div class="mu">${t('none')}</div>`;
+}
+function duesList(){
+ const m=new Map();
+ const get=(n,ph)=>{const k=n.trim().toLowerCase()+'|'+(ph||'');if(!m.has(k))m.set(k,{key:k,name:n.trim(),phone:ph||'',due:0});return m.get(k)};
+ S.bills.filter(b=>b.mode==='udhaar'&&!b.cancelled).forEach(b=>get(b.customer,b.phone).due+=b.total);
+ S.payments.forEach(p=>{const[n,ph]=String(p.key).split(/\|(?=[^|]*$)/);const b=S.bills.find(b=>b.mode==='udhaar'&&(b.customer.trim().toLowerCase()+'|'+(b.phone||''))===p.key);get(b?b.customer:n,ph).due-=p.amount});
+ return[...m.values()].filter(x=>x.due!==0).sort((a,b)=>b.due-a.due);
+}
+function renderSales(){
+ const live=S.bills.filter(b=>!b.cancelled),now=Date.now(),td=live.filter(b=>day(b.time)===day(now));
+ const by=m=>sum(td.filter(b=>b.mode===m),b=>b.total),col=sum(S.payments.filter(p=>day(p.time)===day(now)),p=>p.amount);
+ const stat=(l,v)=>`<div class="card"><span class="mu">${l}</span><b>${v}</b></div>`;
+ const days=[...Array(7)].map((_,i)=>{const d=new Date(now-(6-i)*864e5);return{d,v:sum(live.filter(b=>day(b.time)===day(d)),b=>b.total)}});
+ const max=Math.max(1,...days.map(x=>x.v));
+ const top={};live.forEach(b=>b.lines.forEach(l=>{const x=top[l.name]=top[l.name]||{n:0,v:0};x.n+=l.qty;x.v+=lineP(l)}));
+ const dues=duesList();
+ $('#sales').innerHTML=`<div class="stats">${stat(t('todaySales'),rs(sum(td,b=>b.total)))}${stat(t('todayBills'),td.length)}${stat(t('upi'),rs(by('upi')))}${stat(t('cash'),rs(by('cash')))}${stat(t('todayUd'),rs(by('udhaar')))}${stat(t('recd'),rs(col))}</div>
+ <h2>${t('week')}</h2><div class="card">${days.map(x=>`<div class="row"><span class="mu" style="width:56px">${x.d.toLocaleDateString('en-IN',{timeZone:TZ,day:'2-digit',month:'short'})}</span><div class="g"><div style="height:12px;border-radius:6px;background:var(--a);width:${x.v/max*100}%"></div></div><span class="mu r" style="min-width:70px">${rs(x.v)}</span></div>`).join('')}</div>
+ <h2>${t('top')}</h2><div class="card">${Object.entries(top).sort((a,b)=>b[1].v-a[1].v).slice(0,5).map(([n,x],i)=>`<div class="row"><span class="g">${i+1}. ${esc(n)} <span class="mu">×${x.n}</span></span><b>${rs(x.v)}</b></div>`).join('')||`<span class="mu">${t('none')}</span>`}</div>
+ <h2>${t('dues')} · ${rs(sum(dues,d=>Math.max(d.due,0)))}</h2>${dues.map(d=>`<div class="card"><div class="row"><div class="g"><b>${esc(d.name)}</b><div class="mu">${esc(d.phone)}</div></div><b>${d.due<0?t('advance')+' ':''}${rs(Math.abs(d.due))}</b></div>${d.due>0?`<div class="wr eq"><button class="sm" data-act="receive" data-id="${esc(d.key)}">${t('receive')}</button><button class="sm" data-act="remind" data-id="${esc(d.key)}">${t('remind')}</button></div>`:''}</div>`).join('')||`<div class="mu">${t('none')}</div>`}
+ <div class="row"><h2 class="g">${t('recent')}</h2><button class="sm" data-act="csv">${t('csv')}</button></div>
+ ${S.bills.slice(-30).reverse().map(b=>`<button class="card row" style="width:100%;text-align:left" data-act="view" data-id="${esc(b.id)}"><span class="g"><b>${esc(b.no)}</b> · ${b.cancelled?t('cancelled'):modeName(b.mode)}<br><span class="mu">${when(b.time)}</span></span><b style="${b.cancelled?'text-decoration:line-through':''}">${rs(b.total)}</b></button>`).join('')||`<div class="mu">${t('none')}</div>`}`;
+}
+/* ---------- Cart ---------- */
+function changed(){persist();renderBill()}
+function addPacket(code){
+ const it=S.items[code],cost=typeof it.cost==='number'?P(it.cost):undefined,ex=S.cart.find(l=>l.code===code&&l.paise===P(it.price)&&l.cost===cost);
+ if(ex)ex.qty++;else S.cart.push({code,name:it.name,paise:P(it.price),cost,qty:1,note:''});
+ changed();toast(t('added',{x:it.name}));
+}
+const has=c=>Object.prototype.hasOwnProperty.call(S.items,c);
+function handleCode(raw){
+ const code=String(raw).trim();if(!code)return;
+ if(code==='__proto__')return toast(t('bad'));
+ if(has(code))addPacket(code);else itemForm(code,true,true);
+}
+function itemForm(code,addAfter,isNew){
+ const it=has(code)?S.items[code]:{name:'',price:''};
+ openModal(`<h2>${t(isNew?'newItem':'editItem')}</h2><form id="mf">${field('m-code',t('barcode'),code,'required maxlength="48" '+(code?'readonly':''))}${field('m-name',t('name'),it.name,'required maxlength="60"')}${field('m-price',t('price'),it.price,money+' required')}<div class="wr eq">${closeBtn()}<button class="p">${t(addAfter?'saveAdd':'save')}</button></div></form>`);
+ $('#mf').onsubmit=e=>{e.preventDefault();const c=$('#m-code').value.trim(),n=$('#m-name').value.trim(),p=P($('#m-price').value)/100;
+  if(!c||c==='__proto__'||!n||!(p>0))return toast(t('bad'));
+  if(!code&&has(c))return toast(t('dupCode'));
+  S.items[c]=Object.assign({},has(c)?S.items[c]:null,{name:n,price:p});closeModal();if(addAfter)addPacket(c);else{persist();render()}};
+ $(code?'#m-name':'#m-code').focus();
+}
+function quickForm(){
+ openModal(`<h2>${t('quick')}</h2><form id="mf">${field('m-name',t('name'),'','required maxlength="60"')}${field('m-price',t('price'),'',money+' required')}<div class="wr eq">${closeBtn()}<button class="p">${t('addBill')}</button></div></form>`);
+ $('#mf').onsubmit=e=>{e.preventDefault();const n=$('#m-name').value.trim(),p=P($('#m-price').value);if(!n||!(p>0))return toast(t('bad'));S.cart.push({name:n,paise:p,qty:1,note:''});closeModal();beep();changed()};
+ $('#m-name').focus();
+}
+function looseForm(id){
+ const l=S.loose.find(x=>x.id===id)||{name:'',rate:'',unit:'kg'};
+ openModal(`<h2>${t('loose')}</h2><form id="mf">${field('m-name',t('name'),l.name,'required maxlength="60"')}${field('m-price',t('rate'),l.rate,money+' required')}<label for="m-unit">${t('unit')}</label><select id="m-unit">${['kg','L','piece'].map(u=>`<option ${u===l.unit?'selected':''}>${u}</option>`).join('')}</select><div class="wr eq">${closeBtn()}<button class="p">${t('save')}</button></div></form>`);
+ $('#mf').onsubmit=e=>{e.preventDefault();const n=$('#m-name').value.trim(),p=P($('#m-price').value)/100;if(!n||!(p>0))return toast(t('bad'));
+  const v={id:id||uid(),name:n,rate:p,unit:$('#m-unit').value},i=S.loose.findIndex(x=>x.id===id);if(i<0)S.loose.push(v);else S.loose[i]=v;closeModal();persist();render()};
+}
+function sellLoose(id){
+ const l=S.loose.find(x=>x.id===id);if(!l)return;
+ const pc=l.unit==='piece',small=pc?'pcs':l.unit==='kg'?'g':'ml',per=pc?1:1000,rp=P(l.rate);
+ let mode='wt';
+ openModal(`<h2>${esc(l.name)} · ${rs(rp)}/${esc(l.unit)}</h2><div class="wr eq"><button id="m-wt">${t('byWt')}</button><button id="m-rs">${t('byRs')}</button></div><form id="mf"><label for="m-val" id="m-lab"></label><input id="m-val" ${money}><div class="wr" id="m-pre"></div><div class="card big" id="m-math" style="margin-top:10px;font-size:19px">—</div><div class="wr eq">${closeBtn()}<button class="p" id="m-add">${t('addBill')}</button></div></form>`);
+ let cur=null;
+ const upd=()=>{const v=Number($('#m-val').value);cur=null;
+  if(v>0){let qty,paise;if(mode==='wt'){qty=pc?Math.floor(v):v;paise=Math.round(rp*qty/per)}else{paise=P(v);qty=pc?Math.floor(paise/rp):Math.round(paise*per/rp);if(pc)paise=qty*rp}
+   if(qty>0&&paise>0)cur={qty,paise}}
+  $('#m-math').textContent=!cur?'—':mode==='wt'?`${cur.qty} ${small} × ${rs(rp)}/${l.unit} = ${rs(cur.paise)}`:`${rs(cur.paise)} = ${cur.qty} ${small}`;
+  $('#m-add').disabled=!cur};
+ const setMode=m=>{mode=m;$('#m-wt').className=m==='wt'?'on':'';$('#m-rs').className=m==='rs'?'on':'';
+  $('#m-lab').textContent=m==='wt'?t('enterG',{u:small}):t('enterRs');$('#m-val').value='';
+  const pre=m==='rs'?[10,20,50,100,200,500]:pc?[1,2,5,10,12]:[250,500,750,1000,2000,5000];
+  $('#m-pre').innerHTML=pre.map(n=>`<button type="button" class="sm" data-v="${n}">${m==='rs'?'₹'+n:n+' '+small}</button>`).join('');
+  $('#m-pre').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('#m-val').value=b.dataset.v;upd()});upd()};
+ $('#m-wt').onclick=()=>setMode('wt');$('#m-rs').onclick=()=>setMode('rs');$('#m-val').oninput=upd;
+ $('#mf').onsubmit=e=>{e.preventDefault();if(!cur)return;S.cart.push({name:l.name,paise:cur.paise,qty:1,note:mode==='wt'?`${cur.qty} ${small}`:`${rs(cur.paise)} = ${cur.qty} ${small}`});closeModal();beep();changed()};
+ setMode('wt');
+}
+/* ---------- Payment ---------- */
+function upiLink(p,no){const s=S.settings;return `upi://pay?pa=${s.upi}&pn=${encodeURIComponent(s.name)}&am=${(p/100).toFixed(2)}&cu=INR&tn=${encodeURIComponent(no)}`}
+function qrSvg(text){
+ const q=new QRCode(-1,0);q.addData(text);q.make();   /* error level 0 = M */
+ const n=q.getModuleCount(),m=4;let d='';
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
+ return `<svg viewBox="0 0 ${n+m*2} ${n+m*2}" shape-rendering="crispEdges" role="img" aria-label="UPI QR"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const nextNo=()=>'SB-'+String(S.seq+1).padStart(4,'0');
+function payScreen(){
+ if(!S.cart.length)return;stopCam();
+ let mode='upi';const no=nextNo();
+ openModal(`<h2>${t('payment')} · ${no}</h2><div class="card"><div class="row"><span class="g">${t('subtotal')}</span><b>${rs(subP())}</b></div>${field('p-disc',t('discount'),S.discount,money)}<div id="p-sum"></div></div>
+ <div class="wr eq">${['upi','cash','udhaar'].map(m=>`<button data-m="${m}">${modeName(m)}</button>`).join('')}</div>
+ <div id="p-upi" class="card r" style="text-align:center;margin-top:10px"></div>
+ <div id="p-cash" class="card" style="margin-top:10px">${field('p-given',t('given'),'',money)}<div class="wr">${[50,100,200,500,2000].map(n=>`<button class="sm" data-g="${n}">₹${n}</button>`).join('')}</div><div id="p-change" class="big" style="font-size:20px;margin-top:8px"></div></div>
+ <div id="p-ud" class="card" style="margin-top:10px">${field('p-name',t('custName'),'','maxlength="60" list="custs"')}<datalist id="custs">${duesList().map(d=>`<option value="${esc(d.name)}">${esc(d.phone)}</option>`).join('')}</datalist></div>
+ ${field('p-phone',t('phone'),'','type="tel" inputmode="numeric" maxlength="10"')}
+ <p class="mu" id="p-check" style="margin-top:10px">⚠️ ${t('check')}</p><div class="wr eq"><button class="p" id="p-ok"></button></div><div class="wr eq">${closeBtn('close')}</div>`);
+ const upd=()=>{const c=calc();
+  $('#p-sum').innerHTML=(c.disc?`<div class="row"><span class="g">${t('disc')}</span><b>−${rs(c.disc)}</b></div>`:'')+(c.gstRate?`<div class="row"><span class="g">${t('gst')} ${c.gstRate}%</span><b>${rs(c.gst)}</b></div>`:'')+`<div class="row"><span class="g">${t('total')}</span><span class="big">${rs(c.total)}</span></div>`;
+  document.querySelectorAll('[data-m]').forEach(b=>b.className=b.dataset.m===mode?'on':'');
+  $('#p-upi').hidden=mode!=='upi';$('#p-cash').hidden=mode!=='cash';$('#p-ud').hidden=mode!=='udhaar';$('#p-check').hidden=mode!=='upi';
+  const okUpi=validUpi(S.settings.upi);
+  $('#p-upi').innerHTML=!okUpi?`<p style="color:var(--bad)">${t('setUpi')}</p>`:c.total>0?`<div>${t('scanPay')}</div><div id="qr" data-link="${esc(upiLink(c.total,no))}">${qrSvg(upiLink(c.total,no))}</div><div class="big">₹${(c.total/100).toFixed(2)}</div><div class="mu">${esc(t('payTo',{x:S.settings.upi}))}</div>`:'';
+  const g=P($('#p-given').value);
+  $('#p-change').textContent=$('#p-given').value===''?'':g>=c.total?`${t('change')}: ${rs(g-c.total)}`:`${t('short')}: ${rs(c.total-g)}`;
+  $('#p-ok').textContent=t(mode==='udhaar'?'confirmUd':'confirmUpi');
+  $('#p-ok').disabled=mode==='upi'&&c.total>0&&!okUpi};
+ $('#p-disc').oninput=e=>{S.discount=e.target.value;persist();upd()};
+ $('#p-given').oninput=upd;
+ document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;upd()});
+ document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{$('#p-given').value=b.dataset.g;upd()});
+ $('#p-name').onchange=e=>{const d=duesList().find(x=>x.name.toLowerCase()===e.target.value.trim().toLowerCase());if(d&&!$('#p-phone').value)$('#p-phone').value=d.phone};
+ $('#p-ok').onclick=()=>{const c=calc(),phone=$('#p-phone').value.replace(/\D/g,''),name=$('#p-name').value.trim(),gv=$('#p-given').value;
+  if(phone&&phone.length!==10)return toast(t('needPhone'));
+  if(mode==='udhaar'&&!name)return toast(t('needName'));
+  if(mode==='cash'&&gv!==''&&P(gv)<c.total)return toast(t('needCash'));
+  const b={id:uid(),no,time:Date.now(),lines:S.cart.map(l=>({...l})),...c,mode,phone,customer:mode==='udhaar'?name:''};
+  S.bills.push(b);S.seq++;S.cart=[];S.discount='';persist();render();speak(b.total);showBill(b.id,true)};
+ upd();
+}
+const findBill=id=>S.bills.find(b=>b.id===id);
+function showBill(id,justSaved){
+ const b=findBill(id);if(!b)return;
+ openModal(`<h2>${justSaved?'✅ '+esc(t('saved',{x:b.no})):esc(b.no)}${b.cancelled?' · '+t('cancelled'):''}</h2><div class="card"><div class="mu">${when(b.time)} · ${modeName(b.mode)}${b.customer?' · '+esc(b.customer):''}</div>${b.lines.map(l=>`<div class="row"><span class="g">${esc(l.name)} ${l.note?esc(l.note)+(l.qty>1?' ×'+l.qty:''):'×'+l.qty}</span><span>${rs(lineP(l))}</span></div>`).join('')}${b.disc?`<div class="row"><span class="g">${t('disc')}</span><span>−${rs(b.disc)}</span></div>`:''}${b.gst?`<div class="row"><span class="g">${t('gst')} ${b.gstRate}%</span><span>${rs(b.gst)}</span></div>`:''}<div class="row"><b class="g">${t('total')}</b><span class="big">${rs(b.total)}</span></div></div>
+ ${b.cancelled?'':field('w-phone',t('phone'),b.phone,'type="tel" inputmode="numeric" maxlength="10"')+`<div class="wr eq"><button class="p" data-act="wa" data-id="${esc(b.id)}">${t('wa')}</button><button data-act="print" data-id="${esc(b.id)}">${t('print')}</button></div>`}
+ <div class="wr eq">${!justSaved&&!b.cancelled?`<button class="d" data-act="void" data-id="${esc(b.id)}">${t('cancelBill')}</button>`:''}${closeBtn(justSaved?'newBill':'close')}</div>`);
+}
+function billText(b){
+ const s=S.settings;
+ return[`*${s.name}*`,s.addr||null,s.phone?'Phone: '+s.phone:null,s.gstin?'GSTIN: '+s.gstin:null,`${t('billNo')}: ${b.no} · ${when(b.time)}`,'',...b.lines.map(l=>`${l.name}${l.note?' '+l.note:''}${l.qty>1||!l.note?' x'+l.qty:''} - ${rs(lineP(l))}`),'',b.disc?`${t('disc')}: -${rs(b.disc)}`:null,b.gst?`${t('gst')} ${b.gstRate}%: ${rs(b.gst)}`:null,`*${t('total')}: ${rs(b.total)}*`,`${t('mode')}: ${modeName(b.mode)}`,'',t('thanks')].filter(x=>x!==null).join('\n');
+}
+const openWa=(ph,text)=>window.open(`https://wa.me/91${ph}?text=${encodeURIComponent(text)}`,'_blank','noopener');
+function fillReceipt(b){
+ const s=S.settings,tr=(a,v)=>`<tr><td>${a}</td><td>${v}</td></tr>`;
+ $('#receipt').innerHTML=`<div class="c"><b>${esc(s.name)}</b><br>${esc(s.addr)}${s.phone?'<br>Phone: '+esc(s.phone):''}${s.gstin?'<br>GSTIN: '+esc(s.gstin):''}</div><hr>${t('billNo')}: ${esc(b.no)}<br>${when(b.time)}<hr><table>${b.lines.map(l=>tr(esc(l.name)+'<br>'+esc(l.note||'x'+l.qty)+(l.note&&l.qty>1?' x'+l.qty:''),rs(lineP(l)))).join('')}</table><hr><table>${tr(t('subtotal'),rs(b.sub))}${b.disc?tr(t('disc'),'-'+rs(b.disc)):''}${b.gst?tr(t('gst')+' '+b.gstRate+'%',rs(b.gst)):''}${tr('<b>'+t('total')+'</b>','<b>'+rs(b.total)+'</b>')}</table><hr>${t('mode')}: ${modeName(b.mode)}<div class="c">${t('thanks')}</div>`;
+}
+/* ---------- Credit ---------- */
+function receive(key){
+ const d=duesList().find(x=>x.key===key);if(!d)return;
+ openModal(`<h2>${esc(t('recvFrom',{x:d.name}))}</h2><p>${t('pending',{x:rs(d.due)})}</p>${field('r-amt',t('recvAmt'),(d.due/100),money)}<div class="wr eq"><button class="p" id="r-cash">${t('gotCash')}</button><button class="p" id="r-upi">${t('gotUpi')}</button></div><div class="wr eq">${closeBtn()}</div>`);
+ const done=mode=>{const a=P($('#r-amt').value);if(!(a>0)||a>d.due)return toast(t('bad'));S.payments.push({key,amount:a,mode,time:Date.now()});persist();closeModal();render()};
+ $('#r-cash').onclick=()=>done('cash');$('#r-upi').onclick=()=>done('upi');
+}
+/* ---------- Files ---------- */
+function download(name,text,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([text],{type}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+const stamp=()=>day(Date.now());
+function csv(){
+ const cell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+ const rows=[['Bill','Date','Mode','Customer','Items','Subtotal','Discount','GST','Total','Status'],...S.bills.map(b=>[b.no,when(b.time),b.mode,b.customer,b.lines.map(l=>`${l.name} ${l.note||''} x${l.qty}`).join('; '),b.sub/100,b.disc/100,b.gst/100,b.total/100,b.cancelled?'cancelled':'saved'])];
+ download(`sales-${stamp()}.csv`,'﻿'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');
+}
+function validBackup(d){
+ const num=v=>Number.isFinite(v),line=l=>obj(l)&&typeof l.name==='string'&&num(l.paise)&&num(l.qty);
+ return obj(d)&&obj(d.settings)&&obj(d.items)&&Array.isArray(d.loose)&&Array.isArray(d.bills)
+  &&Object.values(d.items).every(i=>obj(i)&&typeof i.name==='string'&&num(i.price))
+  &&d.loose.every(l=>obj(l)&&typeof l.name==='string'&&num(l.rate))
+  &&d.bills.every(b=>obj(b)&&num(b.total)&&num(b.time)&&num(b.sub)&&num(b.disc)&&num(b.gst)&&num(b.gstRate)&&Array.isArray(b.lines)&&b.lines.every(line)&&(b.mode!=='udhaar'||typeof b.customer==='string'))
+  &&(d.cart||[]).every(line)&&(d.held||[]).every(h=>obj(h)&&Array.isArray(h.cart)&&h.cart.every(line))
+  &&(d.payments||[]).every(p=>obj(p)&&typeof p.key==='string'&&num(p.amount)&&num(p.time));
+}
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!validBackup(d))throw 0;if(!confirm(t('qRestore')))return;S=normalize(d);persist();fillSettings();render();toast(t('restored'))}catch(x){toast(t('badFile'))}};
+/* ---------- Camera ---------- */
+let cam=null,camBusy=false,lastCode='',lastAt=0;
+const LIB='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';
+const loadLib=()=>window.Html5Qrcode?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=LIB;s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+function onScan(text){
+ const now=Date.now(),same=text===lastCode&&now-lastAt<1500;
+ if(text===lastCode)lastAt=now;             /* packet still in view: keep ignoring it */
+ if(same||!$('#modal').hidden)return;
+ lastCode=text;lastAt=now;beep();handleCode(text);
+}
+async function startCam(){
+ if(cam||camBusy)return;camBusy=true;unlockAudio();
+ try{
+  try{await loadLib()}catch(e){toast(t('camLib'));return}
+  $('#reader').hidden=false;
+  const F=Html5QrcodeSupportedFormats,c=new Html5Qrcode('reader',{formatsToSupport:[F.EAN_13,F.EAN_8,F.UPC_A,F.UPC_E,F.CODE_128,F.CODE_39],verbose:false});
+  await c.start({facingMode:'environment'},{fps:10,qrbox:(w,h)=>({width:Math.floor(w*.85),height:Math.floor(h*.5)})},onScan,()=>{});
+  cam=c;$('#scanBtn').textContent=t('stop');
+  if(tab!=='bill')stopCam();
+ }catch(e){$('#reader').hidden=true;toast(t('camFail'))}
+ finally{camBusy=false}
+}
+async function stopCam(){const c=cam;if(!c)return;cam=null;$('#scanBtn').textContent=t('scan');try{await c.stop();c.clear()}catch(e){}$('#reader').hidden=true}
+/* ---------- Actions ---------- */
+function fillSettings(){const s=S.settings;$('#f-name').value=s.name;$('#f-addr').value=s.addr;$('#f-phone').value=s.phone;$('#f-gstin').value=s.gstin;$('#f-upi').value=s.upi;$('#f-gst').value=s.gst;$('#f-voice').value=Number(s.voice)?'1':'0'}
+const A={
+ theme(){S.dark=!S.dark;persist();render()},
+ close:closeModal,quick:quickForm,pay:payScreen,
+ scan(){cam?stopCam():startCam()},
+ loose:d=>sellLoose(d.id),
+ plus(d){S.cart[d.i].qty++;changed()},
+ minus(d){const l=S.cart[d.i];if(l.qty>1)l.qty--;else S.cart.splice(d.i,1);changed()},
+ remove(d){S.cart.splice(d.i,1);changed()},
+ clear(){if(S.cart.length&&confirm(t('qClear'))){S.cart=[];S.discount='';changed()}},
+ hold(){if(!S.cart.length)return;S.held.push({cart:S.cart,discount:S.discount});S.cart=[];S.discount='';changed();toast(t('heldOk'))},
+ resume(d){const h=S.held.splice(d.i,1)[0];if(S.cart.length)S.held.push({cart:S.cart,discount:S.discount});S.cart=h.cart;S.discount=h.discount||'';changed()},
+ newItem:()=>itemForm('',false,true),editItem:d=>itemForm(d.id,false,false),
+ delItem(d){if(confirm(t('qDel',{x:S.items[d.id].name}))){delete S.items[d.id];persist();render()}},
+ newLoose:()=>looseForm(),editLoose:d=>looseForm(d.id),
+ delLoose(d){const l=S.loose.find(x=>x.id===d.id);if(l&&confirm(t('qDel',{x:l.name}))){S.loose=S.loose.filter(x=>x!==l);persist();render()}},
+ view:d=>showBill(d.id),
+ wa(d){const ph=$('#w-phone').value.replace(/\D/g,'');if(ph.length!==10)return toast(t('needPhone'));openWa(ph,billText(findBill(d.id)))},
+ print(d){fillReceipt(findBill(d.id));window.print()},
+ void(d){const b=findBill(d.id);if(confirm(t('qCancel',{x:b.no}))){b.cancelled=true;persist();closeModal();render()}},
+ receive:d=>receive(d.id),
+ remind(d){const x=duesList().find(y=>y.key===d.id);if(x.phone.length!==10){const p=(prompt(t('phone'))||'').replace(/\D/g,'');if(p.length!==10)return toast(t('needPhone'));openWa(p,t('remindMsg',{n:x.name,a:rs(x.due),s:S.settings.name}))}else openWa(x.phone,t('remindMsg',{n:x.name,a:rs(x.due),s:S.settings.name}))},
+ csv,
+ backup(){S.lastBackup=Date.now();persist();download(`scanbill-backup-${stamp()}.json`,JSON.stringify(S,null,1),'application/json')},
+ restore(){$('#file').click()},
+ demo(){[['8900000000012','Parle-G Biscuit',10],['8900000000029','Maggi Noodles',14],['8900000000036','Bath Soap',35],['2000000000015','Demo Biscuit',10]].forEach(([c,name,price])=>{if(!has(c))S.items[c]={name,price}});persist();render();toast(t('demoOk'))}
+};
+document.addEventListener('click',e=>{
+ const nb=e.target.closest('[data-tab]');
+ if(nb){tab=nb.dataset.tab;if(tab!=='bill')stopCam();if(tab==='settings')fillSettings();render();scrollTo(0,0);return}
+ const b=e.target.closest('[data-act]');if(b&&A[b.dataset.act])A[b.dataset.act](b.dataset);
+});
+$('#codeForm').onsubmit=e=>{e.preventDefault();const i=$('#code'),v=i.value;i.value='';if(v.trim()){if(has(v.trim()))beep();handleCode(v)}};
+$('#search').oninput=renderItems;
+$('#setForm').onsubmit=e=>{e.preventDefault();const upi=$('#f-upi').value.trim(),gst=Number($('#f-gst').value)||0;
+ if(upi&&!validUpi(upi))return toast(t('badUpi'));if(gst<0||gst>100||!$('#f-name').value.trim())return toast(t('bad'));
+ Object.assign(S.settings,{name:$('#f-name').value.trim(),addr:$('#f-addr').value.trim(),phone:$('#f-phone').value.trim(),gstin:$('#f-gstin').value.trim().toUpperCase(),upi,gst,voice:Number($('#f-voice').value)});persist();render();toast(t('setSaved'))};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+const params=new URLSearchParams(location.search);
+if(params.has('embed'))document.documentElement.classList.add('embed');
+const wanted=location.hash.slice(1);if(['bill','items','sales','settings'].includes(wanted))tab=wanted;
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{S=normalize(JSON.parse(e.newValue));closeModal();if(tab==='settings')fillSettings();render()}catch(x){}});
+fillSettings();render();
+</script>
+</body>
+</html>
